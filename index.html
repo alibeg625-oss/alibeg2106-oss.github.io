@@ -1,0 +1,1246 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CircuitLab — Electrical Simulator</title>
+<style>
+:root{
+  --bg:#202321;
+  --side:#191d1b;
+  --panel:#292e2b;
+  --panel2:#333b35;
+  --line:#414b43;
+  --text:#e5ebe5;
+  --muted:#a5b0a7;
+  --green:#91c65b;
+  --red:#e57777;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font:15px/1.5 Arial,Helvetica,sans-serif;
+}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.app{display:flex;min-height:100vh}
+.sidebar{
+  width:225px;
+  background:var(--side);
+  padding:20px 12px;
+  border-right:1px solid var(--line);
+  flex-shrink:0;
+}
+.logo{
+  font-size:23px;
+  font-weight:bold;
+  padding:8px 12px 25px;
+  color:var(--green);
+}
+.logo small{
+  display:block;
+  font-size:11px;
+  font-weight:normal;
+  color:var(--muted);
+}
+.nav button{
+  display:block;
+  width:100%;
+  background:none;
+  color:#c5cec6;
+  border:0;
+  padding:12px;
+  text-align:left;
+  border-radius:7px;
+  margin-bottom:5px;
+}
+.nav button:hover{background:#303831}
+.nav button.active{
+  background:#3c4b35;
+  color:#d0f2a7;
+}
+.main{flex:1;min-width:0}
+header{
+  height:62px;
+  border-bottom:1px solid var(--line);
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:0 25px;
+}
+.container{
+  max-width:1350px;
+  margin:auto;
+  padding:25px;
+}
+.page{display:none}
+.page.active{display:block}
+h1{font-size:29px;margin:0 0 8px}
+h2{font-size:19px;margin:0 0 15px}
+h3{font-size:16px}
+p{color:var(--muted)}
+.card{
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:9px;
+  padding:19px;
+  margin-bottom:16px;
+}
+.hero{
+  padding:35px;
+  background:linear-gradient(120deg,#354333,#242b26);
+}
+.hero h1{font-size:36px}
+.btn{
+  background:#39443c;
+  color:white;
+  border:1px solid #536052;
+  border-radius:6px;
+  padding:10px 15px;
+  margin:4px;
+}
+.btn:hover{filter:brightness(1.15)}
+.primary{
+  background:var(--green);
+  border-color:var(--green);
+  color:#172014;
+  font-weight:bold;
+}
+.grid{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:15px;
+}
+.value{
+  font-size:27px;
+  font-weight:bold;
+  color:#d9eed0;
+}
+.label{font-size:12px;color:var(--muted)}
+.layout{
+  display:grid;
+  grid-template-columns:1.5fr 1fr;
+  gap:16px;
+}
+.control{margin-bottom:20px}
+.control label{
+  display:flex;
+  justify-content:space-between;
+  margin-bottom:8px;
+}
+input[type=range]{
+  width:100%;
+  accent-color:var(--green);
+}
+input[type=text],select{
+  background:#1c231e;
+  border:1px solid var(--line);
+  color:white;
+  padding:10px;
+  border-radius:6px;
+  width:100%;
+}
+.circuit{
+  background:#202722;
+  border:1px solid var(--line);
+  border-radius:8px;
+  padding:10px;
+}
+svg{width:100%;height:auto}
+.wire{
+  stroke:#c0ccc0;
+  stroke-width:3;
+  fill:none;
+}
+.running .wire{
+  stroke:var(--green);
+  stroke-dasharray:9 7;
+  animation:flow .7s linear infinite;
+}
+@keyframes flow{
+  to{stroke-dashoffset:-32}
+}
+.resistor{
+  fill:#344036;
+  stroke:#d4dfd4;
+  stroke-width:2;
+}
+.svgtext{
+  fill:#e7eee7;
+  font-size:15px;
+}
+.formula{
+  background:#1f2621;
+  border:1px solid var(--line);
+  padding:13px;
+  border-radius:7px;
+  font-family:monospace;
+}
+.results{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+}
+.result{
+  background:#222923;
+  padding:12px;
+  border-radius:7px;
+}
+.result strong{
+  display:block;
+  color:var(--green);
+  font-size:19px;
+}
+table{
+  width:100%;
+  border-collapse:collapse;
+}
+td,th{
+  border-bottom:1px solid var(--line);
+  padding:11px;
+  text-align:left;
+}
+th{color:var(--muted)}
+.modal-bg{
+  display:none;
+  position:fixed;
+  inset:0;
+  background:#000b;
+  align-items:center;
+  justify-content:center;
+  z-index:50;
+  padding:15px;
+}
+.modal-bg.open{display:flex}
+.modal{
+  width:440px;
+  max-width:100%;
+  background:#2b332d;
+  border:1px solid #63705e;
+  border-radius:12px;
+  padding:25px;
+}
+.modal input{margin:10px 0}
+.notice{
+  background:#3b392b;
+  color:#f0d68b;
+  border:1px solid #665b3a;
+  border-radius:7px;
+  padding:12px;
+  font-size:13px;
+}
+.pro{
+  background:linear-gradient(125deg,#384b30,#263027);
+  border-color:#657d4c;
+}
+.pro-price{
+  font-size:42px;
+  color:#d2f3a8;
+  font-weight:bold;
+}
+.chart{
+  width:100%;
+  height:270px;
+}
+.experiment{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  border-bottom:1px solid var(--line);
+  padding:12px 0;
+}
+.experiment small{
+  display:block;
+  color:var(--muted);
+}
+.status{
+  color:var(--green);
+  font-weight:bold;
+}
+.menu-toggle{display:none}
+@media(max-width:1050px){
+  .layout{grid-template-columns:1fr}
+  .grid{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:700px){
+  .sidebar{
+    position:fixed;
+    left:-240px;
+    top:0;
+    bottom:0;
+    z-index:20;
+    transition:.2s;
+    width:225px;
+  }
+  .sidebar.open{left:0}
+  .menu-toggle{display:inline-block}
+  .container{padding:15px}
+  header{padding:0 12px}
+  .hero{padding:22px}
+  .hero h1{font-size:27px}
+  .grid{gap:9px}
+  .card{padding:14px}
+  .value{font-size:22px}
+  .results{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+
+<aside class="sidebar" id="sidebar">
+  <div class="logo">
+    ⚡ CircuitLab
+    <small>Electrical Simulator</small>
+  </div>
+  <nav class="nav">
+    <button data-page="home" class="active" data-t="home">⌂ Главная</button>
+    <button data-page="sim" data-t="sim">⚡ Симулятор</button>
+    <button data-page="experiments" data-t="experiments">◷ Эксперименты</button>
+    <button data-page="graphs" data-t="graphs">▥ Графики</button>
+    <button data-page="theory" data-t="theory">▤ Теория</button>
+    <button data-page="pro" data-t="pro">✦ PRO</button>
+    <button data-page="settings" data-t="settings">⚙ Настройки</button>
+  </nav>
+  <div class="card pro" style="margin-top:35px">
+    <strong>CircuitLab PRO</strong>
+    <p data-t="proDesc">Графики, история и экспорт CSV.</p>
+    <button class="btn primary" onclick="openPro()">PRO — $2</button>
+  </div>
+</aside>
+
+<div class="main">
+<header>
+  <div>
+    <button class="btn menu-toggle" id="menuBtn">☰</button>
+    <strong>CircuitLab</strong>
+    <span style="color:#78887b"> / </span>
+    <span id="breadcrumb">Главная</span>
+  </div>
+  <button class="btn" id="languageBtn">RU / EN</button>
+</header>
+
+<div class="container">
+
+<section id="home" class="page active">
+  <div class="card hero">
+    <div style="color:#b8e88b;font-size:12px;font-weight:bold" data-t="lab">
+      ИНТЕРАКТИВНАЯ ЛАБОРАТОРИЯ
+    </div>
+    <h1 data-t="hero">Изучайте электрические цепи на практике</h1>
+    <p data-t="heroText">
+      Изменяйте напряжение и сопротивление, наблюдайте за током,
+      мощностью и проверяйте закон Ома.
+    </p>
+    <button class="btn primary" onclick="page('sim')" data-t="launch">
+      Запустить симулятор
+    </button>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <div class="label" data-t="voltage">Напряжение</div>
+      <div class="value" id="homeU">24 V</div>
+    </div>
+    <div class="card">
+      <div class="label" data-t="current">Ток</div>
+      <div class="value" id="homeI">0.8 A</div>
+    </div>
+    <div class="card">
+      <div class="label" data-t="resistance">Сопротивление</div>
+      <div class="value" id="homeR">30 Ω</div>
+    </div>
+    <div class="card">
+      <div class="label" data-t="power">Мощность</div>
+      <div class="value" id="homeP">19.2 W</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 data-t="features">Возможности CircuitLab</h2>
+    <p data-t="feature1">✓ Интерактивные схемы постоянного тока</p>
+    <p data-t="feature2">✓ Последовательное и параллельное соединение</p>
+    <p data-t="feature3">✓ Автоматический расчёт параметров</p>
+    <p data-t="feature4">✓ Графики и CSV в PRO-режиме</p>
+  </div>
+</section>
+
+<section id="sim" class="page">
+  <h1 data-t="simTitle">Симулятор электрических цепей</h1>
+  <p data-t="simIntro">
+    Меняйте параметры и наблюдайте результаты расчёта.
+  </p>
+
+  <div class="grid">
+    <div class="card"><div class="label">U</div><div class="value" id="statU"></div></div>
+    <div class="card"><div class="label">I</div><div class="value" id="statI"></div></div>
+    <div class="card"><div class="label">R</div><div class="value" id="statR"></div></div>
+    <div class="card"><div class="label">P</div><div class="value" id="statP"></div></div>
+  </div>
+
+  <div class="layout">
+    <div class="card">
+      <h2 data-t="diagram">Электрическая схема</h2>
+      <div class="circuit" id="circuit">
+        <svg viewBox="0 0 600 340" aria-label="DC electrical circuit">
+          <g id="seriesDrawing">
+            <path class="wire" d="M110 80 H250 M340 80 H490 V260 H340 M250 260 H110 V80"/>
+            <rect class="resistor" x="250" y="65" width="90" height="30"/>
+            <rect class="resistor" x="250" y="245" width="90" height="30"/>
+            <text class="svgtext" x="280" y="86">R1</text>
+            <text class="svgtext" x="280" y="266">R2</text>
+          </g>
+          <g id="parallelDrawing" style="display:none">
+            <path class="wire" d="M110 80 H200 V260 H110 V80"/>
+            <path class="wire" d="M200 80 H250 M340 80 H490 V260 H340 M250 260 H200"/>
+            <rect class="resistor" x="250" y="65" width="90" height="30"/>
+            <rect class="resistor" x="250" y="245" width="90" height="30"/>
+            <text class="svgtext" x="280" y="86">R1</text>
+            <text class="svgtext" x="280" y="266">R2</text>
+          </g>
+          <g>
+            <path class="wire" d="M110 115 V145 M110 195 V260"/>
+            <path stroke="#e6eee6" stroke-width="3" d="M88 145 H132 M96 160 H124 M103 175 H117"/>
+            <text class="svgtext" x="50" y="155">+</text>
+            <text class="svgtext" x="50" y="195">−</text>
+            <text class="svgtext" x="38" y="235" id="svgVoltage">24 V</text>
+          </g>
+          <text class="svgtext" x="360" y="65" id="svgR1">10 Ω</text>
+          <text class="svgtext" x="360" y="295" id="svgR2">20 Ω</text>
+        </svg>
+      </div>
+      <p id="runningStatus" class="status" data-t="stopped">Остановлено</p>
+      <button class="btn primary" id="startBtn" data-t="start">▶ Старт</button>
+      <button class="btn" id="resetBtn" data-t="reset">↺ Сброс</button>
+      <button class="btn" id="saveBtn" data-t="save">＋ Сохранить</button>
+    </div>
+
+    <div class="card">
+      <h2 data-t="parameters">Параметры цепи</h2>
+      <div class="control">
+        <label><span data-t="voltage">Напряжение</span><strong id="uLabel">24 V</strong></label>
+        <input id="uRange" type="range" min="1" max="100" value="24">
+      </div>
+      <div class="control">
+        <label><span>R1</span><strong id="r1Label">10 Ω</strong></label>
+        <input id="r1Range" type="range" min="1" max="200" value="10">
+      </div>
+      <div class="control">
+        <label><span>R2</span><strong id="r2Label">20 Ω</strong></label>
+        <input id="r2Range" type="range" min="1" max="200" value="20">
+      </div>
+      <div class="control">
+        <label data-t="connection">Тип соединения</label>
+        <select id="connectionSelect">
+          <option value="series" data-t="series">Последовательное</option>
+          <option value="parallel" data-t="parallel">Параллельное</option>
+        </select>
+      </div>
+      <div class="formula">
+        <strong data-t="ohm">Закон Ома</strong>
+        <div>I = U / R</div>
+        <div id="formulaResult"></div>
+      </div>
+      <h3 data-t="results">Результаты</h3>
+      <div class="results">
+        <div class="result">U1<strong id="resultU1"></strong></div>
+        <div class="result">U2<strong id="resultU2"></strong></div>
+        <div class="result">I1<strong id="resultI1"></strong></div>
+        <div class="result">I2<strong id="resultI2"></strong></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="experiments" class="page">
+  <h1 data-t="experimentsTitle">Мои эксперименты</h1>
+  <p data-t="experimentsInfo">Сохранённые схемы и результаты.</p>
+  <div class="card">
+    <div id="experimentList"></div>
+  </div>
+</section>
+
+<section id="graphs" class="page">
+  <h1 data-t="graphsTitle">Графики и аналитика</h1>
+  <div id="graphLock" class="card pro">
+    <h2>✦ CircuitLab PRO</h2>
+    <p data-t="graphLocked">Графики доступны после активации PRO.</p>
+    <button class="btn primary" onclick="openPro()" data-t="buy">Купить PRO за $2</button>
+  </div>
+  <div id="graphContent" style="display:none">
+    <div class="card">
+      <h2>I(U)</h2>
+      <canvas class="chart" id="chartU"></canvas>
+    </div>
+    <div class="card">
+      <h2>I(R)</h2>
+      <canvas class="chart" id="chartR"></canvas>
+    </div>
+    <div class="card">
+      <h2 data-t="history">История измерений</h2>
+      <button class="btn primary" id="csvBtn">↓ CSV</button>
+      <div style="overflow:auto">
+        <table>
+          <thead><tr><th>Date</th><th>U</th><th>R</th><th>I</th><th>P</th></tr></thead>
+          <tbody id="historyBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="theory" class="page">
+  <h1 data-t="theoryTitle">Теория электрических цепей</h1>
+  <div class="card">
+    <h2 data-t="ohm">Закон Ома</h2>
+    <p data-t="ohmInfo">Ток прямо пропорционален напряжению и обратно пропорционален сопротивлению.</p>
+    <div class="formula">I = U / R<br>U = I × R<br>R = U / I</div>
+  </div>
+  <div class="card">
+    <h2 data-t="powerTitle">Электрическая мощность</h2>
+    <div class="formula">P = U × I<br>P = I² × R<br>P = U² / R</div>
+  </div>
+  <div class="card">
+    <h2 data-t="series">Последовательное соединение</h2>
+    <div class="formula">R = R1 + R2<br>I = I1 = I2<br>U = U1 + U2</div>
+  </div>
+  <div class="card">
+    <h2 data-t="parallel">Параллельное соединение</h2>
+    <div class="formula">R = (R1 × R2) / (R1 + R2)<br>U = U1 = U2<br>I = I1 + I2</div>
+  </div>
+  <div class="notice" data-t="safety">
+    Учебная модель постоянного тока. Не использовать для проектирования реальных электроустановок.
+  </div>
+</section>
+
+<section id="pro" class="page">
+  <div class="card pro">
+    <h1>CircuitLab PRO</h1>
+    <div class="pro-price">$2</div>
+    <p data-t="oneTime">Демонстрационная разовая оплата</p>
+    <p data-t="pro1">✓ Графики I(U) и I(R)</p>
+    <p data-t="pro2">✓ История измерений</p>
+    <p data-t="pro3">✓ Экспорт CSV</p>
+    <p data-t="pro4">✓ Сохранение экспериментов</p>
+    <button class="btn primary" onclick="openPro()" data-t="buy">Купить PRO за $2</button>
+  </div>
+  <div class="card">
+    <h2 data-t="activate">Активация PRO</h2>
+    <input type="text" id="inlineKey" placeholder="Activation key">
+    <button class="btn primary" id="inlineActivate" data-t="activateBtn">Активировать</button>
+    <p>Demo key: <strong>PRO2026</strong></p>
+  </div>
+</section>
+
+<section id="settings" class="page">
+  <h1 data-t="settingsTitle">Настройки</h1>
+  <div class="card">
+    <h2 data-t="language">Язык интерфейса</h2>
+    <select id="languageSelect">
+      <option value="ru">Русский</option>
+      <option value="en">English</option>
+    </select>
+    <h2 style="margin-top:25px">PRO</h2>
+    <p id="proStatus"></p>
+    <button class="btn" id="clearBtn" data-t="clear">Очистить данные</button>
+  </div>
+</section>
+
+</div>
+</div>
+</div>
+
+<div class="modal-bg" id="modal">
+  <div class="modal">
+    <h2 data-t="modalTitle">Получить CircuitLab PRO</h2>
+    <p data-t="paymentInfo">
+      Стоимость $2. Для реальной оплаты необходимо подключить платёжный сервис.
+    </p>
+    <div class="notice" data-t="demoWarning">
+      Это демонстрационная версия. Не вводите платёжные данные.
+    </div>
+    <p data-t="paymentLink">Ссылка на оплату</p>
+    <input type="text" id="paymentUrl" value="https://example.com/checkout">
+    <button class="btn primary" id="payBtn" data-t="pay">Перейти к оплате — $2</button>
+    <hr style="border:0;border-top:1px solid #465048;margin:20px 0">
+    <label data-t="keyLabel">Ключ активации</label>
+    <input type="text" id="proKey" placeholder="PRO2026">
+    <button class="btn primary" id="activateBtn" data-t="activateBtn">Активировать</button>
+    <button class="btn" id="closeBtn" data-t="close">Закрыть</button>
+    <p style="font-size:12px">Demo: PRO2026</p>
+  </div>
+</div>
+
+<script>
+"use strict";
+
+const $ = id => document.getElementById(id);
+
+const keys = {
+  pro:"circuitlab_pro",
+  language:"circuitlab_language",
+  experiments:"circuitlab_experiments",
+  history:"circuitlab_history"
+};
+
+const translations = {
+ru:{
+  home:"⌂ Главная",
+  sim:"⚡ Симулятор",
+  experiments:"◷ Эксперименты",
+  graphs:"▥ Графики",
+  theory:"▤ Теория",
+  pro:"✦ PRO",
+  settings:"⚙ Настройки",
+  proDesc:"Графики, история и экспорт CSV.",
+  lab:"ИНТЕРАКТИВНАЯ ЛАБОРАТОРИЯ",
+  hero:"Изучайте электрические цепи на практике",
+  heroText:"Изменяйте напряжение и сопротивление, наблюдайте за током, мощностью и проверяйте закон Ома.",
+  launch:"Запустить симулятор",
+  voltage:"Напряжение",
+  current:"Ток",
+  resistance:"Сопротивление",
+  power:"Мощность",
+  features:"Возможности CircuitLab",
+  feature1:"✓ Интерактивные схемы постоянного тока",
+  feature2:"✓ Последовательное и параллельное соединение",
+  feature3:"✓ Автоматический расчёт параметров",
+  feature4:"✓ Графики и CSV в PRO-режиме",
+  simTitle:"Симулятор электрических цепей",
+  simIntro:"Меняйте параметры и наблюдайте результаты расчёта.",
+  diagram:"Электрическая схема",
+  stopped:"Остановлено",
+  running:"Работает",
+  start:"▶ Старт",
+  stop:"Ⅱ Стоп",
+  reset:"↺ Сброс",
+  save:"＋ Сохранить",
+  parameters:"Параметры цепи",
+  connection:"Тип соединения",
+  series:"Последовательное",
+  parallel:"Параллельное",
+  ohm:"Закон Ома",
+  results:"Результаты",
+  experimentsTitle:"Мои эксперименты",
+  experimentsInfo:"Сохранённые схемы и результаты.",
+  graphsTitle:"Графики и аналитика",
+  graphLocked:"Графики доступны после активации PRO.",
+  buy:"Купить PRO за $2",
+  history:"История измерений",
+  theoryTitle:"Теория электрических цепей",
+  ohmInfo:"Ток прямо пропорционален напряжению и обратно пропорционален сопротивлению.",
+  powerTitle:"Электрическая мощность",
+  safety:"Учебная модель постоянного тока. Не использовать для проектирования реальных электроустановок.",
+  oneTime:"Демонстрационная разовая оплата",
+  pro1:"✓ Графики I(U) и I(R)",
+  pro2:"✓ История измерений",
+  pro3:"✓ Экспорт CSV",
+  pro4:"✓ Сохранение экспериментов",
+  activate:"Активация PRO",
+  activateBtn:"Активировать",
+  settingsTitle:"Настройки",
+  language:"Язык интерфейса",
+  clear:"Очистить данные",
+  modalTitle:"Получить CircuitLab PRO",
+  paymentInfo:"Стоимость $2. Для реальной оплаты необходимо подключить платёжный сервис.",
+  demoWarning:"Это демонстрационная версия. Не вводите платёжные данные.",
+  paymentLink:"Ссылка на оплату",
+  pay:"Перейти к оплате — $2",
+  keyLabel:"Ключ активации",
+  close:"Закрыть",
+  invalid:"Неверный ключ",
+  activated:"PRO активирован!",
+  saved:"Эксперимент сохранён",
+  deleted:"Эксперимент удалён",
+  freeStatus:"Бесплатный режим",
+  proActive:"PRO активирован",
+  noExperiments:"Нет сохранённых экспериментов",
+  load:"Загрузить",
+  remove:"Удалить",
+  confirmClear:"Удалить все локальные данные?",
+  cleared:"Данные удалены",
+  noData:"Нет данных для экспорта"
+},
+en:{
+  home:"⌂ Home",
+  sim:"⚡ Simulator",
+  experiments:"◷ Experiments",
+  graphs:"▥ Graphs",
+  theory:"▤ Theory",
+  pro:"✦ PRO",
+  settings:"⚙ Settings",
+  proDesc:"Charts, history and CSV export.",
+  lab:"INTERACTIVE LABORATORY",
+  hero:"Learn electrical circuits by doing",
+  heroText:"Change voltage and resistance, observe current and power, and test Ohm's law.",
+  launch:"Launch simulator",
+  voltage:"Voltage",
+  current:"Current",
+  resistance:"Resistance",
+  power:"Power",
+  features:"CircuitLab features",
+  feature1:"✓ Interactive DC circuits",
+  feature2:"✓ Series and parallel connections",
+  feature3:"✓ Automatic calculations",
+  feature4:"✓ Charts and CSV in PRO mode",
+  simTitle:"Electrical circuit simulator",
+  simIntro:"Change parameters and observe calculated results.",
+  diagram:"Circuit diagram",
+  stopped:"Stopped",
+  running:"Running",
+  start:"▶ Start",
+  stop:"Ⅱ Stop",
+  reset:"↺ Reset",
+  save:"＋ Save",
+  parameters:"Circuit parameters",
+  connection:"Connection type",
+  series:"Series",
+  parallel:"Parallel",
+  ohm:"Ohm's law",
+  results:"Results",
+  experimentsTitle:"My experiments",
+  experimentsInfo:"Saved circuits and results.",
+  graphsTitle:"Charts and analytics",
+  graphLocked:"Charts are available after PRO activation.",
+  buy:"Buy PRO for $2",
+  history:"Measurement history",
+  theoryTitle:"Electrical circuit theory",
+  ohmInfo:"Current is directly proportional to voltage and inversely proportional to resistance.",
+  powerTitle:"Electrical power",
+  safety:"Educational DC model. Do not use for real electrical installation design.",
+  oneTime:"Demo one-time payment",
+  pro1:"✓ I(U) and I(R) charts",
+  pro2:"✓ Measurement history",
+  pro3:"✓ CSV export",
+  pro4:"✓ Saved experiments",
+  activate:"PRO activation",
+  activateBtn:"Activate",
+  settingsTitle:"Settings",
+  language:"Interface language",
+  clear:"Clear data",
+  modalTitle:"Get CircuitLab PRO",
+  paymentInfo:"Price: $2. A payment provider is required for real payments.",
+  demoWarning:"This is a demo. Do not enter payment details.",
+  paymentLink:"Payment link",
+  pay:"Continue to payment — $2",
+  keyLabel:"Activation key",
+  close:"Close",
+  invalid:"Invalid key",
+  activated:"PRO activated!",
+  saved:"Experiment saved",
+  deleted:"Experiment deleted",
+  freeStatus:"Free mode",
+  proActive:"PRO activated",
+  noExperiments:"No saved experiments",
+  load:"Load",
+  remove:"Delete",
+  confirmClear:"Delete all local data?",
+  cleared:"Data cleared",
+  noData:"No data to export"
+}
+};
+
+let language=localStorage.getItem(keys.language)||"ru";
+let running=false;
+let experiments=readArray(keys.experiments);
+let history=readArray(keys.history);
+
+function readArray(key){
+  try{
+    const value=JSON.parse(localStorage.getItem(key));
+    return Array.isArray(value)?value:[];
+  }catch(error){
+    return [];
+  }
+}
+
+function t(key){
+  return translations[language][key]||key;
+}
+
+function isPro(){
+  return localStorage.getItem(keys.pro)==="true";
+}
+
+function number(value,digits=2){
+  return Number(value).toFixed(digits);
+}
+
+function calculate(){
+  const U=Number($("uRange").value);
+  const R1=Number($("r1Range").value);
+  const R2=Number($("r2Range").value);
+  const connection=$("connectionSelect").value;
+
+  const R=connection==="series"
+    ?R1+R2
+    :(R1*R2)/(R1+R2);
+
+  const I=U/R;
+  const P=U*I;
+
+  let U1,U2,I1,I2;
+
+  if(connection==="series"){
+    I1=I;
+    I2=I;
+    U1=I*R1;
+    U2=I*R2;
+  }else{
+    U1=U;
+    U2=U;
+    I1=U/R1;
+    I2=U/R2;
+  }
+
+  return {U,R1,R2,R,I,P,U1,U2,I1,I2,connection};
+}
+
+function update(){
+  const c=calculate();
+
+  $("uLabel").textContent=c.U+" V";
+  $("r1Label").textContent=c.R1+" Ω";
+  $("r2Label").textContent=c.R2+" Ω";
+
+  $("statU").textContent=number(c.U,1)+" V";
+  $("statI").textContent=number(c.I,3)+" A";
+  $("statR").textContent=number(c.R)+" Ω";
+  $("statP").textContent=number(c.P)+" W";
+
+  $("homeU").textContent=number(c.U,1)+" V";
+  $("homeI").textContent=number(c.I,3)+" A";
+  $("homeR").textContent=number(c.R)+" Ω";
+  $("homeP").textContent=number(c.P)+" W";
+
+  $("resultU1").textContent=number(c.U1)+" V";
+  $("resultU2").textContent=number(c.U2)+" V";
+  $("resultI1").textContent=number(c.I1,3)+" A";
+  $("resultI2").textContent=number(c.I2,3)+" A";
+
+  $("formulaResult").textContent=
+    "I = "+c.U+" / "+number(c.R)+" = "+number(c.I,3)+" A";
+
+  $("svgVoltage").textContent=c.U+" V";
+  $("svgR1").textContent=c.R1+" Ω";
+  $("svgR2").textContent=c.R2+" Ω";
+
+  $("seriesDrawing").style.display=
+    c.connection==="series"?"block":"none";
+  $("parallelDrawing").style.display=
+    c.connection==="parallel"?"block":"none";
+
+  if(isPro() && $("graphs").classList.contains("active")){
+    drawGraphs();
+  }
+}
+
+function page(name){
+  document.querySelectorAll(".page").forEach(el=>{
+    el.classList.toggle("active",el.id===name);
+  });
+
+  document.querySelectorAll(".nav button").forEach(el=>{
+    el.classList.toggle("active",el.dataset.page===name);
+  });
+
+  const active=document.querySelector('.nav button[data-page="'+name+'"]');
+  $("breadcrumb").textContent=active?active.textContent:name;
+  $("sidebar").classList.remove("open");
+
+  if(name==="experiments")renderExperiments();
+  if(name==="graphs")renderGraphPage();
+  if(name==="settings")renderStatus();
+}
+
+function setRunning(value){
+  running=value;
+  $("circuit").classList.toggle("running",running);
+  $("runningStatus").textContent=running?t("running"):t("stopped");
+  $("startBtn").textContent=running?t("stop"):t("start");
+}
+
+function reset(){
+  setRunning(false);
+  $("uRange").value=24;
+  $("r1Range").value=10;
+  $("r2Range").value=20;
+  $("connectionSelect").value="series";
+  update();
+}
+
+function saveExperiment(){
+  const data={
+    ...calculate(),
+    id:Date.now(),
+    date:new Date().toISOString()
+  };
+
+  experiments.unshift(data);
+  experiments=experiments.slice(0,100);
+  localStorage.setItem(keys.experiments,JSON.stringify(experiments));
+
+  history.unshift(data);
+  history=history.slice(0,300);
+  localStorage.setItem(keys.history,JSON.stringify(history));
+
+  alert(t("saved"));
+}
+
+function renderExperiments(){
+  const box=$("experimentList");
+  box.innerHTML="";
+
+  if(!experiments.length){
+    box.textContent=t("noExperiments");
+    return;
+  }
+
+  experiments.forEach(item=>{
+    const row=document.createElement("div");
+    row.className="experiment";
+
+    const info=document.createElement("div");
+    const title=document.createElement("strong");
+    title.textContent=item.U+" V · "+number(item.R)+" Ω";
+
+    const small=document.createElement("small");
+    small.textContent=
+      new Date(item.date).toLocaleString()+" · "+
+      number(item.I,3)+" A · "+number(item.P)+" W";
+
+    info.append(title,small);
+
+    const actions=document.createElement("div");
+
+    const load=document.createElement("button");
+    load.className="btn";
+    load.textContent=t("load");
+    load.onclick=()=>{
+      $("uRange").value=item.U;
+      $("r1Range").value=item.R1;
+      $("r2Range").value=item.R2;
+      $("connectionSelect").value=item.connection;
+      update();
+      page("sim");
+    };
+
+    const remove=document.createElement("button");
+    remove.className="btn";
+    remove.textContent=t("remove");
+    remove.onclick=()=>{
+      experiments=experiments.filter(x=>x.id!==item.id);
+      localStorage.setItem(keys.experiments,JSON.stringify(experiments));
+      renderExperiments();
+    };
+
+    actions.append(load,remove);
+    row.append(info,actions);
+    box.append(row);
+  });
+}
+
+function openPro(){
+  $("modal").classList.add("open");
+}
+
+function closePro(){
+  $("modal").classList.remove("open");
+}
+
+function activate(key){
+  if(String(key).trim().toUpperCase()!=="PRO2026"){
+    alert(t("invalid"));
+    return;
+  }
+
+  localStorage.setItem(keys.pro,"true");
+  closePro();
+  renderStatus();
+  renderGraphPage();
+  alert(t("activated"));
+}
+
+function renderStatus(){
+  $("proStatus").textContent=isPro()?t("proActive"):t("freeStatus");
+}
+
+function renderGraphPage(){
+  $("graphLock").style.display=isPro()?"none":"block";
+  $("graphContent").style.display=isPro()?"block":"none";
+
+  if(isPro()){
+    requestAnimationFrame(drawGraphs);
+    renderHistory();
+  }
+}
+
+function drawChart(id,points,xLabel,yLabel){
+  const canvas=$(id);
+  const width=canvas.clientWidth||500;
+  const height=canvas.clientHeight||270;
+  const ratio=window.devicePixelRatio||1;
+
+  canvas.width=width*ratio;
+  canvas.height=height*ratio;
+
+  const ctx=canvas.getContext("2d");
+  ctx.scale(ratio,ratio);
+
+  const left=50;
+  const right=15;
+  const top=15;
+  const bottom=40;
+
+  const plotW=width-left-right;
+  const plotH=height-top-bottom;
+
+  const maxX=Math.max(1,...points.map(p=>p.x));
+  const maxY=Math.max(1,...points.map(p=>p.y));
+
+  ctx.clearRect(0,0,width,height);
+  ctx.font="11px Arial";
+
+  for(let i=0;i<=5;i++){
+    const y=top+plotH*i/5;
+    ctx.strokeStyle="#455146";
+    ctx.beginPath();
+    ctx.moveTo(left,y);
+    ctx.lineTo(width-right,y);
+    ctx.stroke();
+
+    ctx.fillStyle="#a7b5a8";
+    ctx.textAlign="right";
+    ctx.fillText(number(maxY*(5-i)/5,1),left-8,y+4);
+  }
+
+  ctx.strokeStyle="#b5c4b5";
+  ctx.beginPath();
+  ctx.moveTo(left,top);
+  ctx.lineTo(left,top+plotH);
+  ctx.lineTo(left+plotW,top+plotH);
+  ctx.stroke();
+
+  ctx.strokeStyle="#9bd16b";
+  ctx.lineWidth=2.5;
+  ctx.beginPath();
+
+  points.forEach((p,i)=>{
+    const x=left+p.x/maxX*plotW;
+    const y=top+plotH-p.y/maxY*plotH;
+
+    if(i===0)ctx.moveTo(x,y);
+    else ctx.lineTo(x,y);
+  });
+
+  ctx.stroke();
+
+  ctx.fillStyle="#c5e9a0";
+  points.forEach(p=>{
+    const x=left+p.x/maxX*plotW;
+    const y=top+plotH-p.y/maxY*plotH;
+    ctx.beginPath();
+    ctx.arc(x,y,3,0,Math.PI*2);
+    ctx.fill();
+  });
+
+  ctx.fillStyle="#bdcbbd";
+  ctx.textAlign="center";
+  ctx.fillText(xLabel,width/2,height-8);
+
+  ctx.save();
+  ctx.translate(14,height/2);
+  ctx.rotate(-Math.PI/2);
+  ctx.fillText(yLabel,0,0);
+  ctx.restore();
+}
+
+function drawGraphs(){
+  if(!isPro())return;
+
+  const c=calculate();
+
+  const voltagePoints=[];
+  for(let u=0;u<=100;u+=5){
+    voltagePoints.push({x:u,y:u/c.R});
+  }
+
+  const resistancePoints=[];
+  for(let r=1;r<=200;r+=5){
+    resistancePoints.push({x:r,y:c.U/r});
+  }
+
+  drawChart("chartU",voltagePoints,"U (V)","I (A)");
+  drawChart("chartR",resistancePoints,"R (Ω)","I (A)");
+}
+
+function renderHistory(){
+  const body=$("historyBody");
+  body.innerHTML="";
+
+  history.slice(0,50).forEach(item=>{
+    const row=document.createElement("tr");
+
+    [
+      new Date(item.date).toLocaleString(),
+      number(item.U),
+      number(item.R),
+      number(item.I,3),
+      number(item.P)
+    ].forEach(value=>{
+      const cell=document.createElement("td");
+      cell.textContent=value;
+      row.append(cell);
+    });
+
+    body.append(row);
+  });
+}
+
+function exportCSV(){
+  if(!isPro())return;
+
+  if(!history.length){
+    alert(t("noData"));
+    return;
+  }
+
+  const rows=[
+    ["Date","Voltage_V","Resistance_Ohm","Current_A","Power_W"]
+  ];
+
+  history.forEach(item=>{
+    rows.push([
+      item.date,item.U,item.R,item.I,item.P
+    ]);
+  });
+
+  const csv=rows.map(row=>
+    row.map(value=>'"'+String(value).replace(/"/g,'""')+'"').join(",")
+  ).join("\r\n");
+
+  const blob=new Blob(["\uFEFF"+csv],{
+    type:"text/csv;charset=utf-8"
+  });
+
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url;
+  a.download="circuitlab-data.csv";
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function applyLanguage(){
+  document.documentElement.lang=language;
+
+  document.querySelectorAll("[data-t]").forEach(el=>{
+    const key=el.dataset.t;
+    if(translations[language][key]){
+      el.textContent=translations[language][key];
+    }
+  });
+
+  $("languageSelect").value=language;
+  $("languageBtn").textContent=language==="ru"?"RU / EN":"EN / RU";
+
+  setRunning(running);
+  renderStatus();
+
+  const active=document.querySelector(".nav button.active");
+  if(active)$("breadcrumb").textContent=active.textContent;
+
+  if($("experiments").classList.contains("active"))renderExperiments();
+}
+
+document.querySelectorAll(".nav button").forEach(btn=>{
+  btn.addEventListener("click",()=>page(btn.dataset.page));
+});
+
+["uRange","r1Range","r2Range","connectionSelect"].forEach(id=>{
+  $(id).addEventListener("input",update);
+});
+
+$("startBtn").onclick=()=>setRunning(!running);
+$("resetBtn").onclick=reset;
+$("saveBtn").onclick=saveExperiment;
+
+$("menuBtn").onclick=()=>{
+  $("sidebar").classList.toggle("open");
+};
+
+$("languageBtn").onclick=()=>{
+  language=language==="ru"?"en":"ru";
+  localStorage.setItem(keys.language,language);
+  applyLanguage();
+};
+
+$("languageSelect").onchange=e=>{
+  language=e.target.value;
+  localStorage.setItem(keys.language,language);
+  applyLanguage();
+};
+
+$("activateBtn").onclick=()=>activate($("proKey").value);
+$("inlineActivate").onclick=()=>activate($("inlineKey").value);
+
+$("closeBtn").onclick=closePro;
+
+$("modal").onclick=e=>{
+  if(e.target===$("modal"))closePro();
+};
+
+$("payBtn").onclick=()=>{
+  try{
+    const url=new URL($("paymentUrl").value.trim());
+
+    if(!["http:","https:"].includes(url.protocol)){
+      throw new Error("Invalid URL");
+    }
+
+    window.open(url.href,"_blank","noopener,noreferrer");
+  }catch(error){
+    alert("Invalid payment URL");
+  }
+};
+
+$("csvBtn").onclick=exportCSV;
+
+$("clearBtn").onclick=()=>{
+  if(!confirm(t("confirmClear")))return;
+
+  Object.values(keys).forEach(key=>localStorage.removeItem(key));
+
+  experiments=[];
+  history=[];
+  language="ru";
+
+  applyLanguage();
+  renderExperiments();
+  renderGraphPage();
+
+  alert(t("cleared"));
+};
+
+window.addEventListener("resize",()=>{
+  if(isPro() && $("graphs").classList.contains("active")){
+    drawGraphs();
+  }
+});
+
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape")closePro();
+});
+
+applyLanguage();
+update();
+renderStatus();
+
+</script>
+</body>
+</html>
